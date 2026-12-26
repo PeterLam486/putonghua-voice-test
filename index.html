@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>普通話人聲測試 Putonghua voice test</title>
+<style>
+:root{color-scheme:light;--g:#14553a;--g2:#1b804b;--o:#f3921b;--r:#c8202f;--ink:#1d2420;--mut:#5d6963;--line:#d8d3c4;--bg:#fbf8f0;--card:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,'Noto Sans TC',sans-serif;padding-bottom:40px}body.run{padding-bottom:300px}
+header{background:var(--g);color:#fff;padding:14px 16px}h1{font-size:22px;margin:0;line-height:1.3}header p{margin:4px 0 0;font-size:14px;opacity:.9}
+main{max-width:820px;margin:0 auto;padding:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+h2{font-size:18px;margin:0 0 6px;line-height:1.35}h2 small{font-weight:600;color:var(--mut);font-size:14px}section>p{margin:0 0 10px;color:var(--mut);font-size:15px}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:46px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;padding:6px 14px;cursor:pointer}
+button.p{background:var(--g2);border-color:var(--g2);color:#fff}button.r{background:var(--r);border-color:var(--r);color:#fff}button.o{background:var(--o);border-color:var(--o)}
+button:disabled{opacity:.45}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}select{min-height:46px;border:2px solid var(--mut);border-radius:10px;background:#fff;padding:4px 8px;max-width:100%;flex:1;min-width:0}
+.sl{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;margin-top:10px}.sl input{width:100%;min-height:34px;accent-color:var(--r)}.sl b{text-align:right}
+textarea{width:100%;min-height:92px;border:2px solid var(--mut);border-radius:10px;padding:10px;background:#fff;margin-bottom:8px;resize:vertical}
+#auto div.t{display:grid;grid-template-columns:30px 1fr;gap:4px;padding:9px 0;border-top:1px solid var(--line)}#auto .t b{display:block}#auto .t span{color:var(--mut);font-size:14.5px;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line)}summary{padding:12px 0;font-weight:700;cursor:pointer;min-height:46px}summary i{font-style:normal;font-weight:600;color:var(--mut);font-size:14px;margin-left:6px}
+.it{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}
+.it .s{border:0;background:none;text-align:left;padding:2px 4px;min-height:44px;font-weight:600;border-radius:8px}.it .s em{display:block;font-style:normal;font-weight:500;color:var(--mut);font-size:14px}.it.now .s{background:#fff1d9}
+.it .m{width:46px;padding:0;border-color:var(--line);font-size:18px}.it .m.on.y{background:var(--g2);border-color:var(--g2);color:#fff}.it .m.on.n{background:var(--r);border-color:var(--r);color:#fff}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--g);box-shadow:0 -6px 18px #0003;padding:12px;z-index:5}#bar>div{max-width:796px;margin:0 auto}
+#bt{font-size:23px;font-weight:800;line-height:1.35;max-height:96px;overflow:auto}#bp{color:var(--r);font-weight:600;min-height:24px}#bn{color:var(--mut);font-size:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.g4 button{padding:4px 2px}
+.warn{background:#fff1d9;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f1e6;border-radius:10px;padding:10px;font:14px/1.5 ui-monospace,monospace;max-height:320px;overflow:auto;margin:10px 0 0}
+</style></head><body>
+<header><h1>普通話人聲測試</h1><p>Putonghua voice test · 請先開大手機的媒體音量</p></header>
+<main>
+<section><h2>1. 選擇聲音</h2><p id="vinfo">正在尋找聲音…</p>
+<div class="row"><select id="voice" aria-label="聲音"></select><button id="try" class="p">▶ 試聽</button></div>
+<div class="row" style="margin-top:8px"><button id="all">每個聲音各講一次</button><button id="stop" class="r">■ 停止</button></div>
+<div class="sl"><label for="rate">速度</label><input id="rate" type="range" min="0.5" max="2" step="0.1" value="1"><b id="ratev">1.0</b></div>
+<div class="sl"><label for="pitch">音調</label><input id="pitch" type="range" min="0" max="2" step="0.1" value="1"><b id="pitchv">1.0</b></div>
+<div class="sl"><label for="vol">音量</label><input id="vol" type="range" min="0" max="1" step="0.1" value="1"><b id="volv">1.0</b></div>
+<div id="nov" class="warn" hidden></div></section>
+<section><h2>2. 自動測試 <small>約 2 分鐘，不用按</small></h2><p>頁面自己量度聲音的反應。測試時請留在這一頁，不要關熒幕。</p>
+<button id="go" class="p">▶ 開始自動測試</button><div id="auto" style="margin-top:10px"></div></section>
+<section><h2>3. 用耳朵評分 <small id="cnt"></small></h2><p>聽一個，評一個：✓ 讀得對，✗ 讀錯或不自然。紅字是正確讀音。</p>
+<div class="row" style="margin-bottom:10px"><button id="ear" class="p">▶ 由未評的開始</button><button id="bad">只聽 ✗ 的</button></div><div id="groups"></div></section>
+<section><h2>4. 自己輸入</h2><p>輸入任何句子，看看它怎樣讀。</p><textarea id="own" aria-label="自己輸入的句子">歡迎練習，天鵝湖。先聽一次，然後來兩次。</textarea>
+<div class="row"><button id="say" class="p">▶ 讀出</button><button id="slow">慢讀 0.6</button></div></section>
+<section><h2>5. 報告</h2><p>測試完，按「複製報告」，貼給 Claude，便可以修改練習頁的用字。</p>
+<div class="row"><button id="copy" class="p">複製報告</button><button id="clr">清除全部評分</button></div><pre id="rep"></pre></section>
+</main>
+<div id="bar" hidden><div><div id="bn"></div><div id="bt"></div><div id="bp"></div><div class="g4"><button id="by" class="p">✓ 對</button><button id="bx" class="r">✗ 錯</button><button id="ba" class="o">↻ 再聽</button><button id="bq">■ 停</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id),SY=window.speechSynthesis,wait=ms=>new Promise(r=>setTimeout(r,ms));
+// [words shown, correct reading, what to listen for, words spoken if different, options]
+const G=[
+['四聲和變調',[
+ ['媽、麻、馬、罵','mā má mǎ mà','四個聲調要分明'],['你好','ní hǎo','兩個第三聲，前一個變第二聲'],['一天、一年、一起、一個','yì tiān, yì nián, yì qǐ, yí gè','「一」會變調'],['不吹、不行、不好、不是','bù chuī, bù xíng, bù hǎo, bú shì','「不」在第四聲前變第二聲'],['我們、手指、朋友、好聽嗎','wǒ men, shǒu zhǐ, péng you, hǎo tīng ma','輕聲要輕而短']]],
+['多音字：音樂常用',[
+ ['彈琴','tán qín','不可讀成 dàn'],['先聽，再彈一次','zài tán yí cì','「彈」在句子中'],['子彈','zǐ dàn','這裏才讀 dàn'],['音樂、快樂','yīn yuè, kuài lè','兩個「樂」不同'],['長音、校長','cháng yīn, xiào zhǎng','兩個「長」不同'],['重複、重音','chóng fù, zhòng yīn','兩個「重」不同'],
+ ['調音、音調','tiáo yīn, yīn diào','兩個「調」不同'],['數三拍、數字','shǔ sān pāi, shù zì','兩個「數」不同'],['和弦、暖和','hé xián, nuǎn huo','兩個「和」不同'],['第一行、步行','dì yī háng, bù xíng','兩個「行」不同'],['曲子、彎曲','qǔ zi, wān qū','兩個「曲」不同'],['降低、投降','jiàng dī, tóu xiáng','兩個「降」不同'],['切分音、一切','qiē fēn yīn, yí qiè','兩個「切」不同'],['還有、還原','hái yǒu, huán yuán','兩個「還」不同'],['空氣、空白','kōng qì, kòng bái','兩個「空」不同'],['吹得好、得到','chuī de hǎo, dé dào','兩個「得」不同']]],
+['練習頁用語',[
+ ['先聽一次，然後來兩次','xiān tīng yí cì, rán hòu lái liǎng cì',''],['吹，吸，吹，吸','chuī, xī, chuī, xī','每個字要清楚分開'],['第 6 孔，吸，按住按鈕','dì liù kǒng, xī, àn zhù àn niǔ',''],['升四、降七、升一、降二','shēng sì, jiàng qī, shēng yī, jiàng èr',''],['附點音、三連音、弱起','fù diǎn yīn, sān lián yīn, ruò qǐ',''],['吐音、換氣、手震音','tǔ yīn, huàn qì, shǒu zhèn yīn','「吐」是第三聲'],['拇指上移一格，六指齊按','mǔ zhǐ shàng yí yì gé, liù zhǐ qí àn',''],['和弦、撥弦、掃弦','hé xián, bō xián, sǎo xián',''],['順不順？再練一次','shùn bu shùn? zài liàn yí cì','問句要像問句'],['難點。慢一點，再來','nán diǎn. màn yì diǎn, zài lái','']]],
+['數字和符號',[
+ ['1 2 3 4 5 6 7','yī èr sān sì wǔ liù qī','逐個讀，不是一百二十三萬'],['1234567','','看看它讀成數目，還是逐個讀'],['第 16 小節到第 24 小節','dì shí liù… dì èr shí sì',''],['2 拍、兩拍、二拍','liǎng pāi','看看「2 拍」讀 èr 還是 liǎng'],['6/8 拍、八六拍','bā liù pāi','看看 6/8 讀成甚麼'],['速度 70，速度 3.5','qī shí, sān diǎn wǔ',''],['♯4、♭7','','多數會跳過符號，知道便可以'],['12孔半音階','shí èr kǒng bàn yīn jiē',''],['2026年12月26日，下午3點半','èr líng èr liù nián… sān diǎn bàn','']]],
+['容易混淆的音',[
+ ['四是四，十是十，十四是十四，四十是四十','sì, shí, shí sì, sì shí','s 和 sh'],['知道、資料；吃飯、次數','zhī / zī, chī / cì','捲舌和平舌'],['藍色、男生；牛奶、流行','lán / nán, niú / liú','l 和 n'],['人民、人名；金魚、鯨魚','mín / míng, jīn / jīng','前鼻音和後鼻音'],['飛機、灰色；發現、花朵','fēi / huī, fā / huā','f 和 h'],['綠色、路上；女士、怒氣','lǜ / lù, nǚ / nù','ü 和 u']]],
+['句子和語氣',[
+ ['今天天氣很好，我們一起練習音樂吧！','','自然、有停頓'],['你準備好了嗎？','','句尾要上揚'],['太好了！這一段過關了！','','有沒有高興的感覺'],['歡迎練習，天鵝湖。這是柴可夫斯基芭蕾舞劇的主題，優美而憂傷。','','繁體字'],['欢迎练习，天鹅湖。这是柴可夫斯基芭蕾舞剧的主题，优美而忧伤。','','同一句，簡體字；和上一句比較'],['請按 Play，然後聽 Swan Lake。','','中英夾雜'],['吹……停……吸……停。','','省略號有沒有停頓'],['第一段。先聽。跟着來。自己來。','','短句之間要有停頓']]],
+['速度和音調',[
+ ['很慢：拇指上移一格，六指齊按。','','速度 0.6','拇指上移一格，六指齊按。',{rate:.6}],['慢：拇指上移一格，六指齊按。','','速度 0.8','拇指上移一格，六指齊按。',{rate:.8}],['正常：拇指上移一格，六指齊按。','','速度 1.0','拇指上移一格，六指齊按。',{rate:1}],['快：拇指上移一格，六指齊按。','','速度 1.3','拇指上移一格，六指齊按。',{rate:1.3}],['很快：拇指上移一格，六指齊按。','','速度 1.6','拇指上移一格，六指齊按。',{rate:1.6}],['低音調：你好，歡迎練習。','','音調 0.6','你好，歡迎練習。',{pitch:.6}],['高音調：你好，歡迎練習。','','音調 1.5','你好，歡迎練習。',{pitch:1.5}],['輕聲：你好，歡迎練習。','','音量 0.3，應該明顯較輕','你好，歡迎練習。',{volume:.3}]]]];
+const LONG='歡迎來到今天的練習。我們先聽整首歌曲，留意旋律怎樣上行，怎樣下行。然後分開四段，慢慢練習。每一段先聽一次，再來兩次。第一次有輕聲的旋律帶着你，第二次只有節拍。如果覺得順，速度會快一點。如果覺得難，可以選擇難點，把最難的幾個音反覆練習。記住，肩膀要放鬆，呼吸要平穩，手指要貼近按鍵。不用急，慢慢來，準確比快更重要。最後，我們再把四段連起來，由頭到尾合奏一次。祝你練習愉快。';
+const S1='先聽一次，眼睛跟着紅框走，然後來兩次。';
+/* ---- voices ---- */
+let VS=[],cur=null,tok=0,keep=null,AR=[],mk={};
+try{mk=JSON.parse(localStorage.getItem('pthTest')||'{}')}catch(_){}
+const norm=l=>(l||'').replace(/_/g,'-').toLowerCase(),isM=v=>{const l=norm(v.lang);return /^(zh|cmn)(-|$)/.test(l)&&!/(hk|mo|yue)/.test(l)},region=v=>/tw|hant/.test(norm(v.lang))?'台灣國語':'普通話',vk=()=>cur?cur.voiceURI||cur.name:'default';
+function load(){if(!SY)return;const a=SY.getVoices(),old=vk();VS=a.filter(isM).sort((x,y)=>(region(x)==='普通話'?0:1)-(region(y)==='普通話'?0:1)||(y.default?1:0)-(x.default?1:0));
+ $('voice').innerHTML='';VS.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${i+1}. ${region(v)} · ${v.name}${v.localService?'':'（要上網）'}`;$('voice').appendChild(o)});
+ if(!VS.length){const o=document.createElement('option');o.textContent='系統預設 zh-CN';$('voice').appendChild(o)}
+ const k=VS.findIndex(v=>(v.voiceURI||v.name)===old);cur=VS[k<0?0:k]||null;if(VS.length)$('voice').value=k<0?0:k;
+ $('vinfo').textContent=VS.length?`找到 ${VS.length} 個普通話聲音（手機共有 ${a.length} 個聲音）。`:`手機共有 ${a.length} 個聲音，但名單上沒有普通話。`;
+ $('nov').hidden=!!VS.length;$('nov').textContent='名單沒有普通話，仍可按「試聽」看看有沒有聲音。如果沒有：① 用 Chrome 開啟這一頁，不要用檔案預覽；② 到手機「設定」搜尋「文字轉語音」，選 Google 語音服務，下載「中文（中國）」的語音資料。';paint()}
+if(!SY){$('vinfo').textContent='這個瀏覽器沒有人聲功能。';$('nov').hidden=false;$('nov').textContent='請用 Chrome 開啟這一頁。檔案預覽和部分 App 內的瀏覽器沒有人聲。';['try','all','go','ear','bad','say','slow'].forEach(i=>$(i).disabled=true)}
+/* ---- speak: resolves with what really happened ---- */
+function speak(text,o={}){return new Promise(res=>{const u=new SpeechSynthesisUtterance(text),v='voice'in o?o.voice:cur;keep=u;if(v)u.voice=v;u.lang=v?v.lang.replace(/_/g,'-'):'zh-CN';u.rate=o.rate||+$('rate').value;u.pitch='pitch'in o?o.pitch:+$('pitch').value;u.volume='volume'in o?o.volume:+$('vol').value;
+ const t0=performance.now();let t1=0,b=0,done=false;const fin=(ok,err)=>{if(done)return;done=true;clearTimeout(w0);clearTimeout(w1);res({ok,err,delay:t1?t1-t0:null,dur:t1?performance.now()-t1:0,b})};
+ u.onstart=()=>{t1=performance.now();o.onstart&&o.onstart()};u.onboundary=()=>b++;u.onend=()=>fin(!!t1,t1?'':'no start');u.onerror=e=>fin(false,e.error||'error');
+ const w0=setTimeout(()=>{if(!t1)fin(false,'no start')},o.wait||6000),w1=setTimeout(()=>fin(false,'no end'),(o.wait||6000)+text.length*700/Math.min(1,u.rate));SY.speak(u)})}
+async function quiet(){tok++;if(SY){SY.cancel();if(SY.paused)SY.resume()}await wait(150)}
+async function one(t,o){endBar();stopAuto();await quiet();return speak(t,o)}
+$('voice').onchange=()=>{cur=VS[$('voice').value]||null;paint();one('你好，我是你的練習導師。')};
+$('try').onclick=()=>one('你好，我是你的練習導師。我們先聽一次，然後來兩次。');
+$('all').onclick=async()=>{endBar();stopAuto();await quiet();const my=tok;for(let i=0;i<VS.length;i++){if(my!==tok)return;$('voice').value=i;cur=VS[i];paint();await speak(`第${i+1}個聲音。你好，歡迎練習音樂。`);await wait(350)}};
+$('stop').onclick=()=>{endBar();stopAuto();quiet()};
+for(const i of['rate','pitch','vol'])$(i).oninput=()=>$(i+'v').textContent=(+$(i).value).toFixed(1);
+$('say').onclick=()=>one($('own').value.trim()||'請先輸入句子。');$('slow').onclick=()=>one($('own').value.trim()||'請先輸入句子。',{rate:.6});
+/* ---- automatic tests ---- */
+let autoOn=false;function stopAuto(){if(autoOn){autoOn=false;$('go').textContent='▶ 重新自動測試'}}
+const sec=ms=>(ms/1000).toFixed(1)+' 秒';
+function put(name,st,msg){let r=AR.find(x=>x.name===name);if(!r)AR.push(r={name});r.st=st;r.msg=msg;$('auto').innerHTML='';AR.forEach(x=>{const d=document.createElement('div');d.className='t';d.innerHTML='<div></div><div><b></b><span></span></div>';d.firstChild.textContent=x.st;d.querySelector('b').textContent=x.name;d.querySelector('span').textContent=x.msg;$('auto').appendChild(d)});report()}
+$('go').onclick=async()=>{
+ if(autoOn){stopAuto();quiet();return}endBar();await quiet();autoOn=true;AR=[];const my=tok,dead=()=>my!==tok||!autoOn;$('go').textContent='■ 停止自動測試';
+ const base={rate:1,pitch:1,volume:1};let d1=0;
+ const T=[
+ ['有沒有聲音',async()=>{const r=await speak(S1,base);d1=r.dur;return r.ok&&r.dur>1200?['✅',`講了 ${sec(r.dur)}，正常。`]:r.ok?['❌',`只有 ${sec(r.dur)}，可能沒有真的讀出。`]:['❌',r.err==='no start'?'沒有開始。':'出錯：'+r.err]}],
+ ['開口快不快',async()=>{const a=[];for(const w of['好','來','聽','吹']){const r=await speak(w,base);if(dead())return;if(r.delay!=null)a.push(r.delay);await wait(200)}if(!a.length)return['❌','沒有反應。'];const m=a.reduce((x,y)=>x+y)/a.length;return[m<400?'✅':m<1000?'⚠️':'❌',`平均 ${sec(m)}（最快 ${sec(Math.min(...a))}，最慢 ${sec(Math.max(...a))}）。`]}],
+ ['速度有沒有效',async()=>{const a=await speak(S1,{...base,rate:.7});if(dead())return;await wait(200);const b=await speak(S1,{...base,rate:1.5});if(!a.ok||!b.ok)return['❌','其中一次沒有讀完。'];const q=a.dur/b.dur;return[q>1.5?'✅':q>1.15?'⚠️':'❌',`慢讀 ${sec(a.dur)}，快讀 ${sec(b.dur)}，相差 ${q.toFixed(1)} 倍（理想約 2.1 倍）。`]}],
+ ['接連三句',async()=>{const ev=[];const t=['第一句。','第二句。','第三句。'];const rs=await Promise.all(t.map((x,i)=>speak(x,{...base,wait:20000,onstart:()=>ev.push(i)})));return rs.every(r=>r.ok)&&ev.join()==='0,1,2'?['✅','三句依次讀完，沒有漏句。']:['❌','有句子漏了或次序不對。']}],
+ ['中途停止',async()=>{const p=speak(LONG,base);await wait(1800);if(dead())return;SY.cancel();const t=performance.now();while(SY.speaking&&performance.now()-t<2500)await wait(40);const q=performance.now()-t;await Promise.race([p,wait(600)]);await wait(150);const r=await speak('停止之後，再講一句。',base);return q<2400&&r.ok?[q<700?'✅':'⚠️',`${sec(q)} 內停止，之後可以再講。`]:['❌',r.ok?'停不到。':'停止之後不能再講。']}],
+ ['暫停和繼續',async()=>{let hold=0;const p=speak(S1,base);await wait(1300);if(dead())return;SY.pause();const t=performance.now();const e=await Promise.race([p,wait(2200)]);hold=performance.now()-t;SY.resume();const r=e||await Promise.race([p,wait(9000)]);if(!r){SY.cancel();return['⚠️','暫停之後不能繼續。練習頁會用「由句首再講」，不受影響。']}return !e&&d1&&r.dur>d1+1300?['✅','暫停和繼續都正常。']:['⚠️','不支援暫停（Android 常見）。練習頁會用「由句首再講」，不受影響。']}],
+ ['逐字訊號',async()=>{const r=await speak(S1,base);return r.b>2?['✅',`收到 ${r.b} 個訊號，可以做「讀到哪個字便亮哪個字」。`]:['⚠️','沒有逐字訊號，不能逐字亮起，其他不受影響。']}],
+ ['跟拍子報數',async()=>{const c=new(window.AudioContext||window.webkitAudioContext)();try{await Promise.race([c.resume(),wait(500)])}catch(_){}const off=[];for(let i=0;i<8;i++){if(dead()){c.close();return}const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.frequency.value=i%4?900:1300;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.09);const t0=performance.now();speak('一二三四'[i%4],{...base,rate:1.2,onstart:()=>off.push(performance.now()-t0)});await wait(1000)}c.close();if(off.length<8)return['❌',`8 拍只趕上 ${off.length} 拍，不適合用人聲數拍。`];const s=off.slice(1),v=Math.max(...s)-Math.min(...s);return[v<120?'✅':v<250?'⚠️':'❌',`人聲比拍子遲 ${sec(s.reduce((x,y)=>x+y)/s.length)}，快慢相差 ${sec(v)}。${v<120?'夠穩定，可以考慮用人聲數拍。':'不夠穩定，數拍還是用節拍聲較好。'}`]}],
+ ['只指定語言',async()=>{const r=await speak('你好，歡迎練習。',{...base,voice:null});return r.ok&&r.dur>500?['✅','不選聲音，只指定 zh-CN 也可以。']:['⚠️','一定要指定聲音才可以。']}],
+ ['長文章',async()=>{const r=await speak(LONG,base),c=r.dur/LONG.length;return r.ok&&c>90?['✅',`${LONG.length} 字，${sec(r.dur)} 讀完，沒有中斷。`]:['❌',r.ok?`${sec(r.dur)} 便完結，可能中途斷了。`:`沒有讀完（${r.err==='no end'?'收不到完結訊號':r.err}）。`]}]];
+ for(const [n,f] of T){if(dead())return;put(n,'⏳','測試中…');let r;try{r=await f()}catch(e){r=['❌','出錯：'+e.message]}if(dead()){put(n,'—','已停止。');return}put(n,...r);if(n==='有沒有聲音'&&r[0]==='❌'){put('其餘測試','—','未做。這個聲音沒有讀出，請先選另一個聲音，或用 Chrome 開啟這一頁。');break}await wait(350)}
+ stopAuto()};
+/* ---- listening list ---- */
+const IT=[];G.forEach(([t,a],g)=>{const d=document.createElement('details');d.innerHTML='<summary></summary>';a.forEach(x=>{const i=IT.length;IT.push({g,t:x[0],p:x[1],n:x[2],s:x[3]||x[0],o:x[4]||{}});const r=document.createElement('div');r.className='it';r.id='i'+i;r.innerHTML='<button class="s"></button><button class="m y" aria-label="對">✓</button><button class="m n" aria-label="錯">✗</button>';const [s,y,n]=r.children;s.textContent=x[0];const e=document.createElement('em');e.textContent=[x[1],x[2]].filter(Boolean).join(' · ');s.appendChild(e);s.onclick=()=>one(IT[i].s,IT[i].o);y.onclick=()=>rate(i,1);n.onclick=()=>rate(i,0);d.appendChild(r)});$('groups').appendChild(d)});
+const my=()=>mk[vk()]||(mk[vk()]={});
+const save=()=>{try{localStorage.setItem('pthTest',JSON.stringify(mk))}catch(_){}};
+function rate(i,v,force){const m=my(),k=IT[i].t;if(!force&&m[k]===v)delete m[k];else m[k]=v;save();paint()}
+function paint(){const m=my();IT.forEach((x,i)=>{const r=$('i'+i);if(!r)return;const v=m[x.t];r.children[1].classList.toggle('on',v===1);r.children[2].classList.toggle('on',v===0)});
+ document.querySelectorAll('#groups details').forEach((d,g)=>{const a=IT.filter(x=>x.g===g),n=a.filter(x=>x.t in m).length,b=a.filter(x=>m[x.t]===0).length;d.firstChild.innerHTML='';d.firstChild.append(G[g][0]);const i=document.createElement('i');i.textContent=`${n}/${a.length}${b?`，✗ ${b}`:''}`;d.firstChild.append(i)});
+ const n=IT.filter(x=>x.t in m).length;$('cnt').textContent=`${n}/${IT.length}`;$('bad').disabled=!IT.some(x=>m[x.t]===0);report()}
+let Q=[],qi=0;
+function endBar(){$('bar').hidden=true;document.body.classList.remove('run');document.querySelectorAll('.it.now').forEach(e=>e.classList.remove('now'));Q=[]}
+async function playQ(){const i=Q[qi],x=IT[i];$('bn').textContent=`${G[x.g][0]} · 第 ${qi+1} / ${Q.length} 個`;$('bt').textContent=x.t;$('bp').textContent=[x.p,x.n].filter(Boolean).join(' · ');document.querySelectorAll('.it.now').forEach(e=>e.classList.remove('now'));$('i'+i).classList.add('now');await quiet();if(Q[qi]===i)speak(x.s,x.o)}
+async function startQ(a){stopAuto();if(!a.length)return;Q=a;qi=0;$('bar').hidden=false;document.body.classList.add('run');playQ()}
+$('ear').onclick=()=>{const m=my();let a=IT.map((_,i)=>i).filter(i=>!(IT[i].t in m));startQ(a.length?a:IT.map((_,i)=>i))};
+$('bad').onclick=()=>startQ(IT.map((_,i)=>i).filter(i=>my()[IT[i].t]===0));
+const next=v=>{if(!Q.length)return;rate(Q[qi],v,true);if(++qi<Q.length)playQ();else{endBar();quiet();$('rep').scrollIntoView({block:'center'})}};
+$('by').onclick=()=>next(1);$('bx').onclick=()=>next(0);$('ba').onclick=playQ;$('bq').onclick=()=>{endBar();quiet()};
+/* ---- report ---- */
+function report(){const m=my(),f=v=>IT.filter(x=>m[x.t]===v),L=[];L.push('普通話人聲測試報告',new Date().toLocaleString(),'裝置：'+navigator.userAgent,'聲音：'+(cur?`${cur.name}（${cur.lang}，${cur.localService?'手機內置':'要上網'}）`:'系統預設 zh-CN'),'普通話聲音共 '+VS.length+' 個：'+(VS.map(v=>v.name+' '+v.lang).join('；')||'沒有'));
+ if(AR.length){L.push('','【自動測試】');AR.forEach(r=>L.push(`${r.st} ${r.name}：${r.msg}`))}
+ L.push('',`【耳朵評分】已評 ${f(1).length+f(0).length}/${IT.length}，對 ${f(1).length}，錯 ${f(0).length}`);if(f(0).length)L.push('讀錯的：');f(0).forEach(x=>L.push(`✗ ${x.t}${x.p?`（應讀 ${x.p}）`:''}${x.n?` · ${x.n}`:''}`));$('rep').textContent=L.join('\n')}
+$('copy').onclick=async()=>{const t=$('rep').textContent;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}$('copy').textContent=ok?'已複製 ✓':'請長按下面文字複製';setTimeout(()=>$('copy').textContent='複製報告',2500)};
+let c1=0;$('clr').onclick=()=>{if(!c1){c1=setTimeout(()=>{c1=0;$('clr').textContent='清除全部評分'},3000);$('clr').textContent='再按一次確定清除';return}clearTimeout(c1);c1=0;mk={};AR=[];$('auto').innerHTML='';save();$('clr').textContent='清除全部評分';paint()};
+paint();
+if(SY){SY.onvoiceschanged=load;load();setTimeout(load,700);setTimeout(load,2500)}
+</script></body></html>
